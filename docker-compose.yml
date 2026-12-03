@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: steam
+      POSTGRES_USER: steam_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?Set READONLY_DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Run in name order on first start only (empty data volume).
+      - ./01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./02_sample_data.sql:/docker-entrypoint-initdb.d/02_sample_data.sql:ro
+      - ./04_readonly_role.sql:/docker-entrypoint-initdb.d/04_readonly_role.sql:ro
+      - ./05_display_text.sql:/docker-entrypoint-initdb.d/05_display_text.sql:ro
+
+volumes:
+  pgdata:

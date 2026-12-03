@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Stats{% endblock %}
+{% block content %}
+<h1>Stats</h1>
+
+<section>
+  <h2>Developers with games last updated in a year</h2>
+  <form method="get" action="/stats" class="inline">
+    <label>Year
+      <input type="number" name="year" min="1" max="9999" step="1" value="{{ year }}">
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <table>
+    <thead><tr><th>ID</th><th>Developer</th><th>Games</th><th>Latest update</th></tr></thead>
+    <tbody>
+      {% for d in developers %}
+      <tr>
+        <td>{{ d.id }}</td>
+        <td>{{ d.name }}</td>
+        <td class="num">{{ d.qualifying_games }}</td>
+        <td>{{ d.latest_game_update.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No developers have games last updated in this year.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Publishers: game count and average price</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Publisher</th><th>Games</th><th>Average price</th></tr></thead>
+    <tbody>
+      {% for p in publishers %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.name }}</td>
+        <td class="num">{{ p.game_count }}</td>
+        <td class="num">{{ p.average_price_usd|money if p.average_price_usd is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

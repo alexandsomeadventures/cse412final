@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name if game else 'Not found' }}{% endblock %}
+{% block content %}
+{% if not game %}
+<h1>Not found</h1>
+<p class="error">No application with App ID {{ appid }}.</p>
+<p><a href="/">Back to Browse</a></p>
+{% else %}
+<h1>{{ game.name }}</h1>
+
+<dl class="details">
+  <dt>App ID</dt><dd>{{ game.appid }}</dd>
+  <dt>Type</dt><dd>{{ game.type }}</dd>
+  <dt>Description</dt><dd>{{ game.description }}</dd>
+  <dt>Price</dt><dd>{{ game.price_usd|money }}</dd>
+  <dt>Free-to-play</dt><dd>{{ 'Yes' if game.is_free_to_play else 'No' }}</dd>
+  <dt>Release date</dt><dd>{{ game.release_date }}</dd>
+  <dt>Last updated</dt><dd>{{ game.game_last_updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</dd>
+  <dt>Developers</dt><dd>{{ game.developers|join(', ') or '—' }}</dd>
+  <dt>Publishers</dt><dd>{{ game.publishers|join(', ') or '—' }}</dd>
+  <dt>Genres</dt><dd>{{ game.genres|join(', ') or '—' }}</dd>
+  <dt>Categories</dt><dd>{{ game.categories|join(', ') or '—' }}</dd>
+  <dt>Platforms</dt><dd>{{ game.platforms|join(', ') or '—' }}</dd>
+</dl>
+
+<section id="similar">
+  <h2>Similar games</h2>
+  <form method="get" action="/games/{{ game.appid }}#similar" class="inline">
+    <label>Max price ($)
+      <input type="number" name="max_price" min="0" step="0.01" value="{{ max_price }}">
+    </label>
+    <button type="submit">Update</button>
+  </form>
+  <p class="muted">Top 10 games under the max price by shared description words (Jaccard similarity).</p>
+  {% if similar_error %}<p class="error">{{ similar_error }}</p>{% endif %}
+  <table>
+    <thead><tr><th>Name</th><th>Price</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for s in similar %}
+      <tr>
+        <td><a href="/games/{{ s.appid }}">{{ s.name }}</a></td>
+        <td class="num">{{ s.price_usd|money }}</td>
+        <td class="num">{{ s.similarity }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">No similar games under this price.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Reviews</h2>
+  {% for r in reviews %}
+  <article class="review{% if r.most_helpful %} top{% endif %}">
+    <header>
+      {% if r.most_helpful %}<span class="badge">Most helpful</span>{% endif %}
+      <strong>{{ 'Recommended' if r.voted_up else 'Not recommended' }}</strong>
+      <span class="muted">by {{ r.author_steamid }} · {{ r.votes_up }} helpful · {{ r.votes_funny }} funny · {{ r.timestamp_created.strftime('%Y-%m-%d') }}</span>
+    </header>
+    <p>{{ r.review_text }}</p>
+  </article>
+  {% else %}
+  <p class="muted">No reviews yet.</p>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

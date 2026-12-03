@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+
+{% macro app_options(selected) %}
+  {% for a in applications %}
+  <option value="{{ a.appid }}" {% if selected is not none and a.appid|string == selected|string %}selected{% endif %}>
+    {{ a.appid }} — {{ a.name }}{% if a.type != 'game' %} ({{ a.type }}){% endif %}
+  </option>
+  {% endfor %}
+{% endmacro %}
+
+<section id="add">
+  <h2>Add game</h2>
+  {% if add_error %}<p class="error">{{ add_error }}</p>{% endif %}
+  {% if add_ok %}<p class="ok">{{ add_ok }}</p>{% endif %}
+  <form method="post" action="/admin/add#add" class="grid">
+    <label>App ID <input type="number" name="appid" step="1" required value="{{ add.appid or '' }}"></label>
+    <label>Name <input type="text" name="name" required value="{{ add.name or '' }}"></label>
+    <label>Type
+      <select name="type">
+        {% for t in ['game', 'dlc'] %}
+        <option value="{{ t }}" {% if add.type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Genre
+      <select name="genre" required>
+        <option value="">Choose…</option>
+        {% for g in genres %}
+        <option value="{{ g }}" {% if add.genre == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Price ($) <input type="number" name="price" min="0" step="0.01" required value="{{ add.price or '' }}"></label>
+    <label class="check"><input type="checkbox" name="free" value="1" {% if add.free %}checked{% endif %}> Free-to-play</label>
+    <label>Release date <input type="date" name="release_date" required value="{{ add.release_date or '' }}"></label>
+    <label>Last updated (UTC) <input type="datetime-local" name="last_updated" required value="{{ add.last_updated or '' }}"></label>
+    <label class="wide">Description <textarea name="description" rows="3" required>{{ add.description or '' }}</textarea></label>
+    <div class="actions"><button type="submit">Add game</button></div>
+  </form>
+</section>
+
+<section id="edit">
+  <h2>Edit game</h2>
+  <form method="get" action="/admin#edit" class="inline">
+    <label>Game
+      <select name="edit">{{ app_options(edit.appid if edit else none) }}</select>
+    </label>
+    <button type="submit">Load</button>
+  </form>
+  {% if edit_error %}<p class="error">{{ edit_error }}</p>{% endif %}
+  {% if edit_ok %}<p class="ok">{{ edit_ok }}</p>{% endif %}
+  {% if edit %}
+  <form method="post" action="/admin/edit#edit" class="grid">
+    <input type="hidden" name="appid" value="{{ edit.appid }}">
+    <label>App ID <input type="text" value="{{ edit.appid }}" disabled></label>
+    <label>Name <input type="text" name="name" required value="{{ edit.name }}"></label>
+    <label>Price ($) <input type="number" name="price" min="0" step="0.01" required value="{{ edit.price_usd }}"></label>
+    <label class="check"><input type="checkbox" name="free" value="1" {% if edit.is_free_to_play %}checked{% endif %}> Free-to-play</label>
+    <label class="wide">Description <textarea name="description" rows="3" required>{{ edit.description }}</textarea></label>
+    <div class="actions"><button type="submit">Save changes</button></div>
+  </form>
+  {% endif %}
+</section>
+
+<section id="delete">
+  <h2>Delete game</h2>
+  {% if delete_error %}<p class="error">{{ delete_error }}</p>{% endif %}
+  {% if delete_ok %}<p class="ok">{{ delete_ok }}</p>{% endif %}
+  {% if delete %}
+  <div class="confirm">
+    <p>Delete <strong>{{ delete.name }}</strong> (App ID {{ delete.appid }})?
+       Its reviews and its developer, publisher, genre, category and platform links are deleted too.
+       This cannot be undone.</p>
+    <form method="post" action="/admin/delete#delete" class="inline">
+      <input type="hidden" name="appid" value="{{ delete.appid }}">
+      <input type="hidden" name="confirm" value="yes">
+      <button type="submit" class="danger">Yes, delete</button>
+      <a href="/admin#delete">Cancel</a>
+    </form>
+  </div>
+  {% else %}
+  <form method="get" action="/admin#delete" class="inline">
+    <label>Game
+      <select name="delete">{{ app_options(none) }}</select>
+    </label>
+    <button type="submit">Delete…</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

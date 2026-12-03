@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Steam Catalog{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="topnav">
+    <span class="brand">Steam Catalog</span>
+    <a href="/" {% if active == 'browse' %}class="active"{% endif %}>Browse</a>
+    <a href="/stats" {% if active == 'stats' %}class="active"{% endif %}>Stats</a>
+    <a href="/admin" {% if active == 'admin' %}class="active"{% endif %}>Admin</a>
+    <a href="/ask" {% if active == 'ask' %}class="active"{% endif %}>Ask</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

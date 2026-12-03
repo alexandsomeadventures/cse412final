@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Ask{% endblock %}
+{% block content %}
+<h1>Ask a question</h1>
+
+<form method="post" action="/ask">
+  <textarea name="question" rows="3" class="question" placeholder="Ask about games, developers, reviews…" required>{{ question }}</textarea>
+  <div class="actions"><button type="submit">Ask</button></div>
+</form>
+
+<p class="muted">Examples:</p>
+<ul class="examples">
+  {% for example in examples %}
+  <li><a href="/ask?q={{ example|urlencode }}">{{ example }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if sql %}
+<h2>Generated SQL</h2>
+<pre class="sql">{{ sql }}</pre>
+{% endif %}
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if columns %}
+<h2>Result</h2>
+<p class="muted">
+  {{ rows|length }} row{{ '' if rows|length == 1 else 's' }}{% if truncated %} (output capped at the first {{ max_rows }} rows){% endif %}.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>{% for value in row %}<td>{{ '' if value is none else value }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

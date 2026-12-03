@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Browse games{% endblock %}
+{% block content %}
+<h1>Browse games</h1>
+
+<form method="get" action="/" class="filters">
+  <label>Keyword
+    <input type="text" name="keyword" value="{{ form.keyword }}" placeholder="name or description">
+  </label>
+  <label>Genre
+    <select name="genre">
+      <option value="">Any</option>
+      {% for g in genres %}
+      <option value="{{ g }}" {% if g == form.genre %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Platform
+    <select name="platform">
+      <option value="">Any</option>
+      {% for p in platforms %}
+      <option value="{{ p }}" {% if p == form.platform %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Max price ($)
+    <input type="number" name="max_price" min="0" step="0.01" value="{{ form.max_price }}">
+  </label>
+  <label>Released after year
+    <input type="number" name="after_year" min="1" max="9998" step="1" value="{{ form.after_year }}">
+  </label>
+  <label class="check">
+    <input type="checkbox" name="free_only" value="1" {% if form.free_only %}checked{% endif %}>
+    Free-to-play only
+  </label>
+  <div class="actions">
+    <button type="submit">Filter</button>
+    <a href="/">Clear</a>
+  </div>
+</form>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<p class="muted">{{ games|length }} game{{ '' if games|length == 1 else 's' }} found.</p>
+<table>
+  <thead>
+    <tr><th>App ID</th><th>Name</th><th>Price</th><th>Free-to-play</th><th>Release date</th></tr>
+  </thead>
+  <tbody>
+    {% for game in games %}
+    <tr>
+      <td>{{ game.appid }}</td>
+      <td><a href="/games/{{ game.appid }}">{{ game.name }}</a></td>
+      <td class="num">{{ game.price_usd|money }}</td>
+      <td>{{ 'Yes' if game.is_free_to_play else 'No' }}</td>
+      <td>{{ game.release_date }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No games match these filters.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
